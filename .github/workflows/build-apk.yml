@@ -29,15 +29,17 @@ jobs:
           mkdir -p /tmp/res_backup
           cp android/app/src/main/AndroidManifest.xml /tmp/res_backup/AndroidManifest.xml
           cp android/app/src/main/kotlin/com/resonance/music/MainActivity.kt /tmp/res_backup/MainActivity.kt
-          cp android/settings.gradle /tmp/res_backup/settings.gradle
-          cp android/build.gradle /tmp/res_backup/build.gradle
-          cp android/app/build.gradle /tmp/res_backup/app_build.gradle
+          [ -f android/settings.gradle ] && cp android/settings.gradle /tmp/res_backup/settings.gradle || true
+          [ -f android/build.gradle ] && cp android/build.gradle /tmp/res_backup/build.gradle || true
+          [ -f android/app/build.gradle ] && cp android/app/build.gradle /tmp/res_backup/app_build.gradle || true
+          rm -f android/settings.gradle android/build.gradle android/app/build.gradle
           flutter create --org com.resonance --project-name resonance_music --platforms android .
           rm -rf android/app/src/main/kotlin/com/resonance/resonance_music test/widget_test.dart
           cp /tmp/res_backup/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
           mkdir -p android/app/src/main/kotlin/com/resonance/music
           cp /tmp/res_backup/MainActivity.kt android/app/src/main/kotlin/com/resonance/music/MainActivity.kt
           if [ -f android/app/build.gradle.kts ]; then
+            rm -f android/settings.gradle android/build.gradle android/app/build.gradle
             sed -i 's/com.resonance.resonance_music/com.resonance.music/g' android/app/build.gradle.kts
             sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/' android/app/build.gradle.kts
             sed -i 's/targetSdk = flutter.targetSdkVersion/targetSdk = 34/' android/app/build.gradle.kts
@@ -51,9 +53,9 @@ jobs:
               echo '}' >> android/app/build.gradle.kts
             fi
           else
-            cp /tmp/res_backup/settings.gradle android/settings.gradle
-            cp /tmp/res_backup/build.gradle android/build.gradle
-            cp /tmp/res_backup/app_build.gradle android/app/build.gradle
+            [ -f /tmp/res_backup/settings.gradle ] && cp /tmp/res_backup/settings.gradle android/settings.gradle || true
+            [ -f /tmp/res_backup/build.gradle ] && cp /tmp/res_backup/build.gradle android/build.gradle || true
+            [ -f /tmp/res_backup/app_build.gradle ] && cp /tmp/res_backup/app_build.gradle android/app/build.gradle || true
           fi
 
       - name: Install dependencies
