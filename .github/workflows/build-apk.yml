@@ -41,6 +41,7 @@ jobs:
           if [ -f android/app/build.gradle.kts ]; then
             rm -f android/settings.gradle android/build.gradle android/app/build.gradle
             sed -i 's/com.resonance.resonance_music/com.resonance.music/g' android/app/build.gradle.kts
+            sed -i 's/compileSdk = 3[0-5]/compileSdk = 36/' android/app/build.gradle.kts
             sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 24/' android/app/build.gradle.kts
             sed -i 's/targetSdk = flutter.targetSdkVersion/targetSdk = 34/' android/app/build.gradle.kts
             if ! grep -q 'multiDexEnabled' android/app/build.gradle.kts; then
@@ -51,6 +52,27 @@ jobs:
               echo 'dependencies {' >> android/app/build.gradle.kts
               echo '    implementation("androidx.media:media:1.7.0")' >> android/app/build.gradle.kts
               echo '}' >> android/app/build.gradle.kts
+            fi
+            if [ -f android/build.gradle.kts ] && ! grep -q 'bumpCompileSdk' android/build.gradle.kts; then
+              {
+                echo 'subprojects {'
+                echo '    fun bumpCompileSdk(proj: Project) {'
+                echo '        val ext = proj.extensions.findByName("android") ?: return'
+                echo '        val cur = try { (ext.javaClass.getMethod("getCompileSdk").invoke(ext) as? Int) ?: 0 } catch (_: Exception) { 0 }'
+                echo '        if (cur >= 36) return'
+                echo '        for (name in listOf("setCompileSdk", "setCompileSdkVersion")) {'
+                echo '            for (m in ext.javaClass.methods) {'
+                echo '                if (m.name == name && m.parameterTypes.size == 1 && (m.parameterTypes[0] == Int::class.javaPrimitiveType || m.parameterTypes[0] == Int::class.javaObjectType)) {'
+                echo '                    try { m.invoke(ext, 36); return } catch (_: Exception) {}'
+                echo '                }'
+                echo '            }'
+                echo '        }'
+                echo '    }'
+                echo '    if (state.executed) bumpCompileSdk(this) else afterEvaluate { bumpCompileSdk(this) }'
+                echo '}'
+              } > /tmp/bump_sdk.kts
+              awk '!done && /^subprojects \{/ { while ((getline line < "/tmp/bump_sdk.kts") > 0) print line; done=1 } { print } END { if (!done) while ((getline line < "/tmp/bump_sdk.kts") > 0) print line }' android/build.gradle.kts > /tmp/build.gradle.kts
+              mv /tmp/build.gradle.kts android/build.gradle.kts
             fi
           else
             [ -f /tmp/res_backup/settings.gradle ] && cp /tmp/res_backup/settings.gradle android/settings.gradle || true
