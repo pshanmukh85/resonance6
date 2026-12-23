@@ -1,0 +1,41 @@
+name: resonance_music
+description: Resonance music streaming Android app with full-length Saavn/Audius streaming, Piped fallback, local files, synced lyrics, offline downloads, and custom theme worlds.
+publish_to: 'none'
+version: 2.0.0+2
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Audio engine & Android background/lock-screen playback
+  just_audio: ^0.9.40
+  audio_service: ^0.18.15
+  audio_session: ^0.1.21
+
+  # HTTP streaming (Saavn 320kbps AAC, Audius MP3, Piped fallback, lrclib lyrics)
+  http: ^1.2.2
+
+  # Local database (playlists, liked songs, history, theme, cache)
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  path_provider: ^2.1.4
+
+  # Local audio scanning (MP3, FLAC, M4A) & permissions
+  file_picker: ^8.1.2
+  permission_handler: ^11.3.1
+
+  # State management & UI helpers
+  provider: ^6.1.2
+  cached_network_image: ^3.4.1
+  path: ^1.9.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
